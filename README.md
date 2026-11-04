@@ -25,6 +25,7 @@ You'll find **Line Chunks** and **Detect / View** above the positive prompt. If 
 - Write or paste a positive prompt, then turn **Line Chunks** on or click **Detect / View**.
 - For a fresh prompt, open **Organize · prompt preview → Templates** and choose a starter.
 - Keep writing in the normal prompt box. Use **Assign line** when you want to change a line's label.
+- For a creature, start L3 with `1other, no humans,` and describe it from head to tail. Leave L4 blank if it wears nothing. [Creatures lesson](https://chibimage.com/guide/index#/journey/creatures).
 
 It works with the main positive prompts in **txt2img** and **img2img**. Negative and ADetailer prompts stay manual.
 

@@ -34,6 +34,22 @@ Click a line and open **Assign line** to choose a section or inspect a scored su
 
 Limits are **20,000 source characters and 200 editable items total**. An intact weighted group counts as one item. Eight detailed characters can exceed the item limit. Unsupported syntax or unresolved ownership blocks the complete proposal without a partial write.
 
+### Creature prompts
+
+Start L3 with `1other`. Add `no humans` if it fits your scene. Auto Fix recognizes an explicit count and sorts the creature description in this order.
+
+| Position | Examples |
+| --- | --- |
+| Species or creature type | `red deer`, `white horse`, `mountain goat`, `unicorn`, `wyvern`, `luna moth`, `rhinoceros beetle`, `blue koi`, `clownfish` |
+| Head and face | `branched antlers`, `single horn`, `mane`, `feathery antennae`, `deer ears`, `blue eyes`, `compound eyes`, `rectangular pupils`, `muzzle`, `mandibles`, `gill slits` |
+| Neck and body | `serpentine neck`, `dappled coat`, `chitin`, `carapace`, `iridescent scales`, `spine spikes`, `dorsal fin`, `pectoral fins` |
+| Limbs, wings and feet | `forelegs`, `jointed legs`, `elytra`, `feathered wings`, `sharp claws`, `talons`, `cloven hooves`, `webbed feet` |
+| Tail and tip | `horse tail`, `curled tail`, `scorpion tail`, `caudal fin`, `stinger` |
+
+Keep movement such as `galloping`, `spreading wings` or `curling tail` in L2. Put tack and costume pieces such as `bridle`, `saddle blanket` and `fake antlers` in L4. Leave L4 blank for an unworn creature. `Baring fangs` belongs in L5, and `koi pond` belongs in L6.
+
+Use `1boy` or `1girl` for a furry character. The same color rules apply to both furry characters and animals. `Green fox` describes a colored species and goes near the start of L3. `Blue fur` and `blue-and-white fur` describe the coat and go after the face details. Local markings follow their body position, from `black ear tips` and `white muzzle` through `cream chest fur` to `white tail tip`. Worn items such as `blue fur coat` and `fake fox ears` go in L4.
+
 ## One-click Auto Fix
 
 Click **Auto Fix** above the positive prompt to apply an eligible plan immediately, without a review checkbox. Each editable owner needs exactly one plain single-character count. This is an eligibility cue, not a guarantee about generation.

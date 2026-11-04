@@ -1,13 +1,21 @@
-import { MODULES, compatibilityIssues, tokenize } from './mdpf-core.mjs?v=0.50.0-alpha.1';
-import { scoreLine, SCORING_POLICY } from './mdpf-classifier.mjs?v=0.50.0-alpha.1';
-import { standaloneBreaks } from './mdpf-controls.mjs?v=0.50.0-alpha.1';
-import { CHARACTER_ANATOMY_RANKS, OUTFIT_ORDER_RANKS, OUTFIT_SUFFIX_RANKS, OUTFIT_LOCATION_RANKS, PATTERN_RULES, COMBINED_CHARACTER_RANKS, COMBINED_OUTFIT_RANKS, GAZE_FIRST_TAGS, CARRIED_PROP_TAGS, CIVIT_SAMPLE_CHARACTER_RANKS, CIVIT_SAMPLE_OUTFIT_RANKS, QUALIFIED_OUTFIT_RANKS, VEGETATION_OUTFIT_RANKS, RECENT_SAMPLE_OUTFIT_RANKS, AUDIT_CHARACTER_RANKS, AUDIT_OUTFIT_RANKS, NATURAL_APPEARANCE_RANKS, MONTHLY_CHARACTER_RANKS, MONTHLY_OUTFIT_RANKS, MONTHLY_COSMETIC_RANKS, DIVERSE_CHARACTER_RANKS, DIVERSE_OUTFIT_RANKS, BOUNDARY_OUTFIT_RANKS } from './mdpf-rules.mjs?v=0.50.0-alpha.1';
+import { MODULES, compatibilityIssues, tokenize } from './mdpf-core.mjs?v=0.50.3-alpha.1';
+import { scoreLine, SCORING_POLICY } from './mdpf-classifier.mjs?v=0.50.3-alpha.1';
+import { standaloneBreaks } from './mdpf-controls.mjs?v=0.50.3-alpha.1';
+import { CHARACTER_ANATOMY_RANKS, OUTFIT_ORDER_RANKS, OUTFIT_SUFFIX_RANKS, OUTFIT_LOCATION_RANKS, PATTERN_RULES, COMBINED_CHARACTER_RANKS, COMBINED_OUTFIT_RANKS, GAZE_FIRST_TAGS, CARRIED_PROP_TAGS, CIVIT_SAMPLE_CHARACTER_RANKS, CIVIT_SAMPLE_OUTFIT_RANKS, QUALIFIED_OUTFIT_RANKS, VEGETATION_OUTFIT_RANKS, RECENT_SAMPLE_OUTFIT_RANKS, AUDIT_CHARACTER_RANKS, AUDIT_OUTFIT_RANKS, NATURAL_APPEARANCE_RANKS, MONTHLY_CHARACTER_RANKS, MONTHLY_OUTFIT_RANKS, MONTHLY_COSMETIC_RANKS, DIVERSE_CHARACTER_RANKS, DIVERSE_OUTFIT_RANKS, BOUNDARY_OUTFIT_RANKS, creatureCharacterRank, RECIPE_CHARACTER_RANKS, RECIPE_OUTFIT_RANKS } from './mdpf-rules.mjs?v=0.50.3-alpha.1';
+
+const creatureAnatomyRanks = Object.freeze({ horn: 10, horns: 10, ears: 15, wings: 80, claws: 85, paws: 87, tail: 90, tails: 90 });
+const creatureAnatomyEnding = /(?:^| )(horns?|ears|wings|claws|paws|tails?)$/;
 
 /** Ordering metadata, never classification evidence. Call only for automatic L3. */
-export function characterOrderRank(text) {
-    const tag = text.replaceAll('_', ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+export function characterOrderRank(text, creature = false) {
+    const tag = text.replace(/\\([()])/g, '$1').replaceAll('_', ' ').replace(/\s+/g, ' ').trim().toLowerCase();
     if (/^1(?:girl|boy|other)$/.test(tag)) return 0;
     if (tag === 'solo') return 1;
+    const ending = creature ? tag.match(creatureAnatomyEnding)?.[1] : undefined;
+    if (ending) return creatureAnatomyRanks[ending];
+    const creatureRank = creatureCharacterRank(tag);
+    if (creatureRank !== null) return creatureRank;
+    if (Object.hasOwn(RECIPE_CHARACTER_RANKS, tag)) return RECIPE_CHARACTER_RANKS[tag];
     if (PATTERN_RULES.find(rule => rule.id === 'eyelash-eyebrow-appearance').pattern.test(tag) || ['eyelashes','eyelash','eyebrows','eyebrow','unibrow','brow','brows','no eyebrows','no eyelashes','hikimayu','hikimayu eyebrows','dot eyebrows','maro eyebrows'].includes(tag)) return 30;
     if (Object.hasOwn(DIVERSE_CHARACTER_RANKS, tag)) return DIVERSE_CHARACTER_RANKS[tag];
     if (Object.hasOwn(MONTHLY_CHARACTER_RANKS, tag)) return MONTHLY_CHARACTER_RANKS[tag];
@@ -42,6 +50,7 @@ const qualifiedOutfitNouns = Object.keys(QUALIFIED_OUTFIT_RANKS).sort((left,righ
 export function outfitOrderRank(text) {
     const tag = text.replaceAll('_', ' ').replace(/\s+/g, ' ').trim().toLowerCase();
     if (tag === 'eyebrow ring') return 20;
+    if (Object.hasOwn(RECIPE_OUTFIT_RANKS, tag)) return RECIPE_OUTFIT_RANKS[tag];
     if (Object.hasOwn(BOUNDARY_OUTFIT_RANKS, tag)) return BOUNDARY_OUTFIT_RANKS[tag];
     if (Object.hasOwn(DIVERSE_OUTFIT_RANKS, tag)) return DIVERSE_OUTFIT_RANKS[tag];
     if (Object.hasOwn(MONTHLY_OUTFIT_RANKS, tag)) return MONTHLY_OUTFIT_RANKS[tag];
@@ -180,14 +189,16 @@ export function previewOrganization(source, { confirmedSolo = false, placements 
         .sort((left, right) => right.rank - left.rank).map(item => item.text);
     // Stable appearance order for L3/L4 and gaze-first order for L5.
     // Explicit/manual/bundled/opaque/unranked items are barriers, as are scopes.
-    for (const [module, rank] of [[3, characterOrderRank], [4, outfitOrderRank], [5, expressionOrderRank]]) {
+    const creature = moves.some(move => move.module === 3 && /^1other$/i.test(move.text));
+    for (const [module, rank] of [[3, text => characterOrderRank(text, creature)], [4, outfitOrderRank], [5, expressionOrderRank]]) {
         const ordered = [], run = [];
         const flush = () => {
             ordered.push(...run.sort((left,right) => rank(left.text) - rank(right.text)));
             run.length = 0;
         };
         for (const move of moves.filter(move => move.module === module)) {
-            if (move.placement !== 'automatic' || move.bundleIndex !== null || /[()\[\]{}<>\\\r\n]/.test(move.text) || rank(move.text) === null) {
+            const syntax = module === 3 ? move.text.replace(/\\[()]/g, '') : move.text;
+            if (move.placement !== 'automatic' || move.bundleIndex !== null || /[()\[\]{}<>\\\r\n]/.test(syntax) || rank(move.text) === null) {
                 flush(); ordered.push(move);
             } else run.push(move);
         }

@@ -76,7 +76,7 @@ test('mixed opaque groups, manual labels, unknowns and count guards retain conse
  const rowSource='1girl,\nstroking hair,\nboots,',start=rowSource.indexOf('stroking');const state={source:rowSource,rows:[{start,end:start+'stroking hair,'.length,text:'stroking hair,',module:3,manual:true}]};
  const result=planAutoFix(rowSource,state);assert.equal(result.supported,true);assert.ok(result.sections[2].tags.includes('stroking hair'));
  for(const text of ['2girls, stroking hair,','closing eyes, wig,','1female, carrying hat,']){const result=planAutoFix(text);assert.equal(result.supported,false);assert.equal(result.proposed,null);}
- for(const tag of ['unresolved_709','style_holding_hat_trigger','feathered wings','vine bracelet','umbrella on ground','hair ornament on ground'])assert.equal(scoreLine(tag).module,null);
+ for(const tag of ['unresolved_709','style_holding_hat_trigger','vine bracelet','umbrella on ground','hair ornament on ground'])assert.equal(scoreLine(tag).module,null);
  for(const tag of ['fake hair','wig','long wig','red wig','covered hair'])assert.equal(outfitOrderRank(tag),10);
  assert.deepEqual(SCORING_POLICY,{minScore:4,minCoverage:.4,minShare:.7,minMargin:3,mixedShare:.3,mixedScore:4});
 });

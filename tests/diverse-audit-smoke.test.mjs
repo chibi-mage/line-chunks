@@ -34,7 +34,7 @@ test('special eyebrows and new descriptors retain scoped duplicates, BREAK and r
  const result=planAutoFix(raw,null,coupleContext('first'));assert.equal(result.supported,true);verifyPreservation(raw,result);assert.ok(result.proposed.startsWith('masterpiece, steam, steam,\n---\n'));assert.equal(result.duplicates.filter(x=>x.removed).length,1);assert.equal(planAutoFix(result.proposed,organizedLineAssignments(result),coupleContext('first')).proposed,result.proposed);
 });
 test('unresolved ownership, fused syntax, prose and triggers are not silently repaired',()=>{
- for(const tag of ['robot','mecha','giant robot','seagull','frieren','lazypos','dessert','prey bulge 1girl','sharp focus 1girl','headphones nude','mechanical arm MechaArtworkStyle','dirty','wet','gears'])assert.equal(scoreLine(tag).module,null,tag);
+ for(const tag of ['mecha','giant robot','frieren','lazypos','dessert','prey bulge 1girl','sharp focus 1girl','headphones nude','mechanical arm MechaArtworkStyle','dirty','wet','gears'])assert.equal(scoreLine(tag).module,null,tag);
  for(const raw of ['elf, dot eyebrows,','1female, pilot suit,','2girls, hikimayu,','sharp focus 1girl, dot eyebrows,']){const result=planAutoFix(raw);assert.equal(result.supported,false);assert.equal(result.proposed,null);assert.equal(result.source,raw);}
  const raw='1girl, (wrench, unknown_trigger_693:1.2),';assert.equal(planAutoFix(raw).supported,false);
 });

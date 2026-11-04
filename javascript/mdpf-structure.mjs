@@ -1,6 +1,6 @@
-import { MODULES, tokenize } from './mdpf-core.mjs?v=0.50.0-alpha.1';
-import { standaloneBreaks } from './mdpf-controls.mjs?v=0.50.0-alpha.1';
-import { scoreLine } from './mdpf-classifier.mjs?v=0.50.0-alpha.1';
+import { MODULES, tokenize } from './mdpf-core.mjs?v=0.50.3-alpha.1';
+import { standaloneBreaks } from './mdpf-controls.mjs?v=0.50.3-alpha.1';
+import { scoreLine } from './mdpf-classifier.mjs?v=0.50.3-alpha.1';
 
 const emotionTags = new Set(['smile', 'smirk', 'crazy smile', 'evil smile', 'grin', 'frown', 'smug', 'annoyed', 'angry', 'furious', 'serious', 'pout', 'blush', 'soft blush', 'happy', 'sad', 'crying', 'clenched teeth', 'parted lips', 'open mouth', 'closed mouth', 'closed eyes']);
 const embeddedExpressions = new Set(['angry male', 'serious male']); // Explicit author corrections.
@@ -12,7 +12,7 @@ const backgroundRow = text => tokenize(text).tokens.some(token => {
         || /\b(castle|dungeon|throne room|stone walls)$/.test(tag);
 });
 const placementRow = text => /^\s*(?:man|woman|girl|boy|tall woman|short girl)\b[^\n]*(?:next to|behind|in front of|on top of|under|beside)\b/i.test(text);
-const styleRow = text => /^\s*<lora:/i.test(text);
+const styleRow = text => /^\s*<lora:/i.test(text) || scoreLine(text).module === 7;
 
 function lines(source, start, end) {
     const rows = [];
@@ -84,7 +84,8 @@ export function inspectStructure(source, { separator, globalPosition = 'unknown'
         const qualityRows = extraQualityLine ? 2 : 1;
         rows.forEach((row, index) => {
             const scored = rows.length === 1 ? scoreLine(row.text) : null;
-            if (index < qualityRows && (/\b(quality|masterpiece|highres|anime style|MechaP0s|newest)\b/i.test(rows[0].text))) {
+            if (index < qualityRows && (/\b(quality|masterpiece|highres|anime style|MechaP0s|newest)\b/i.test(rows[0].text)
+                || scoreLine(rows[0].text).module === 1)) {
                 block(row, regionId, 'module', 1, null, scope);
             } else if (scored?.module === 2 && !scored.unknown.length && !scored.ignored.length && scored.scores.every((score, module) => module === 1 || score === 0)) {
                 block(row, regionId, 'module', 2, null, scope);

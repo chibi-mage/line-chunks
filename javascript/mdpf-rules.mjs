@@ -1,7 +1,7 @@
 // Original, provisional MDPF rules. No third-party tag dataset or model-name lists.
 // These weights express evidence strength, not probabilities or generation weights.
-import { CURATED_RULES } from './mdpf-curated.mjs?v=0.50.0-alpha.1';
-export const RULESET_VERSION = '0.1.38';
+import { CURATED_RULES } from './mdpf-curated.mjs?v=0.50.3-alpha.1';
+export const RULESET_VERSION = '0.1.41';
 // Author policy, 2026-10-22. Worn accessories are outfit details even when a
 // character/LoRA description includes them. Historical curated reviews stay intact.
 export const HEAD_ACCESSORIES = Object.freeze([
@@ -1947,7 +1947,107 @@ const semanticBoundaryExpansion = [
     ...group(5, 4, ["closing eyes","opening eyes","rolled eyes","winking eyes","looking through hair","looking through bangs"]),
 ];
 // END semantic boundary audit
-const reviewedExpansions = [...appearanceExpansion, ...outfitPoseSceneExpansion, ...freshAuditExpansion, ...userImportExpansion, ...bodyOutfitExpansion, ...bodyFeatureExpansion, ...characterAnatomyExpansion, ...outfitOrderExpansion, ...combinedAppearanceExpansion, ...focusExpressionExpansion, ...actionExpressionExpansion, ...scenePropExpansion, ...civitSampleExpansion, ...backgroundDefaultExpansion, ...vegetationExpansion, ...recentSampleExpansion, ...recentAuditExpansion, ...monthlyAuditExpansion, ...facialDetailExpansion, ...diverseAuditExpansion, ...semanticBoundaryExpansion];
+// Species and natural anatomy. Ranks follow count, identity, head, torso,
+// appendages, feet and tail. Equal ranks keep the author's order.
+const creatureSpecies = [
+    'animal', 'monster', 'creature', 'robot', 'golem', 'slime (creature)',
+    'deer', 'stag', 'doe', 'fawn (animal)', 'red deer', 'sika deer', 'roe deer', 'reindeer', 'caribou',
+    'elk', 'moose', 'antelope', 'gazelle', 'goat', 'mountain goat', 'ibex', 'markhor', 'sheep', 'bighorn sheep',
+    'horse', 'pony', 'foal', 'stallion', 'mare', 'donkey', 'mule', 'zebra', 'unicorn', 'pegasus', 'alicorn', 'kelpie',
+    'cattle', 'bison', 'water buffalo', 'yak', 'rhinoceros', 'hippopotamus', 'elephant', 'camel', 'llama', 'alpaca',
+    'cat', 'dog', 'wolf', 'fox', 'coyote', 'hyena', 'tiger', 'lion', 'leopard', 'snow leopard', 'cheetah', 'jaguar',
+    'bear', 'polar bear', 'giant panda', 'red panda', 'rabbit', 'hare', 'squirrel', 'hedgehog', 'otter', 'badger',
+    'bat', 'flying fox', 'eagle', 'hawk', 'falcon', 'owl', 'raven', 'crow', 'parrot', 'swan', 'duck',
+    'seagull', 'penguin', 'peacock', 'ostrich', 'hummingbird',
+    'snake', 'cobra', 'python (snake)', 'viper', 'lizard', 'gecko', 'iguana', 'chameleon',
+    'crocodile', 'alligator', 'turtle', 'tortoise', 'frog', 'toad', 'salamander', 'axolotl',
+    'insect', 'butterfly', 'moth', 'luna moth', 'dragonfly', 'damselfly', 'bee', 'honeybee', 'bumblebee',
+    'wasp', 'hornet', 'ant', 'beetle', 'stag beetle', 'rhinoceros beetle', 'ladybug', 'firefly',
+    'praying mantis', 'grasshopper', 'cricket (insect)', 'cicada', 'caterpillar', 'stick insect',
+    'spider', 'tarantula', 'scorpion', 'centipede', 'millipede', 'snail', 'crab', 'lobster', 'shrimp',
+    'fish', 'goldfish', 'koi', 'carp', 'betta fish', 'clownfish', 'angelfish', 'guppy', 'salmon',
+    'tuna', 'trout', 'catfish', 'pufferfish', 'lionfish', 'flying fish', 'deep sea anglerfish', 'anglerfish',
+    'seahorse', 'shark', 'great white shark', 'hammerhead shark', 'whale shark', 'stingray', 'manta ray', 'moray eel',
+    'dolphin', 'orca', 'humpback whale', 'octopus', 'squid', 'cuttlefish', 'jellyfish', 'nautilus',
+    'dragon', 'black dragon', 'wyvern', 'hydra', 'drake (dragon)', 'manticore', 'blue manticore', 'griffin', 'gryphon',
+    'hippogriff', 'basilisk', 'cockatrice', 'chimera', 'cerberus', 'phoenix', 'kraken', 'leviathan',
+    'minotaur', 'centaur', 'werewolf', 'gargoyle', 'cyclops', 'sea serpent', 'giant spider', 'giant insect',
+];
+export const CREATURE_CHARACTER_RANKS = Object.freeze(Object.fromEntries([
+    [0.5, ['no humans']],
+    [2, creatureSpecies],
+    [8, ['eagle head', 'equine head', 'wolf head', 'deer head', 'dragon head', 'fish head', 'multiple heads', 'three heads']],
+    [10, ['mane', 'forelock', 'head crest', 'feather crest', 'antlers', 'branched antlers', 'velvet antlers',
+        'deer antlers', 'moose antlers', 'single horn', 'unicorn horn', 'spiral horn', 'curved horn', 'curved horns',
+        'ram horns', 'goat horns', 'straight horns', 'backward-facing horns', 'forehead horn',
+        'antennae', 'antenna', 'feathery antennae', 'clubbed antennae', 'segmented antennae']],
+    [15, ['deer ears', 'goat ears', 'long animal ears', 'rounded ears', 'ear tufts', 'ear tips', 'inner ear fur']],
+    [20, ['compound eyes', 'faceted eyes', 'simple eyes', 'multiple eyes', 'eight eyes', 'one eye', 'side-facing eyes']],
+    [21, ['rectangular pupils', 'round pupil', 'horizontal slit pupils', 'vertical slit pupils']],
+    [31, ['muzzle', 'snout', 'long snout', 'short snout', 'wet nose', 'whiskers', 'whisker spots', 'barbels']],
+    [32, ['beak', 'hooked beak', 'toothy jaw', 'mandibles', 'proboscis', 'tusks', 'sharp teeth', 'serrated teeth', 'forked tongue']],
+    [33, ['cheek fur']],
+    [36, ['gills', 'gill slits', 'external gills', 'gill covers', 'cheek frills', 'neck frill', 'dewlap']],
+    [38, ['serpentine neck', 'long neck', 'thick neck', 'neck ruff']],
+    [40, ['black scales', 'scales', 'white feathers', 'feathers', 'lion body', 'green body', 'black stripes', 'translucent',
+        'dappled coat', 'dappled fur', 'spotted fur', 'striped fur', 'feathered body', 'chitin', 'segmented body',
+        'exoskeleton', 'carapace', 'shell (anatomy)', 'turtle shell', 'scutes', 'armored scales', 'fish scales',
+        'iridescent scales', 'striped scales', 'translucent body', 'thorax', 'segmented abdomen',
+        'two-tone fur', 'two tone fur', 'multicolored fur', 'patterned fur', 'fur markings']],
+    [44, ['chest fur']],
+    [50, ['belly fur']],
+    [55, ['spine spikes', 'back spikes', 'dorsal spines', 'dorsal plates', 'back plates', 'dorsal fin', 'dorsal fins',
+        'pectoral fins', 'pectoral fin', 'ventral fins', 'pelvic fins', 'anal fin', 'fins']],
+    [65, ['forelegs', 'hind legs', 'jointed legs', 'six legs', 'eight legs', 'multiple legs',
+        'digitigrade legs', 'webbed limbs', 'forelimbs', 'hindlimbs', 'tentacles', 'suckers']],
+    [80, ['bat wings', 'feathered wings', 'dragon wings', 'insect wings', 'butterfly wings', 'moth wings',
+        'dragonfly wings', 'membranous wings', 'transparent wings', 'translucent wings', 'wing veins',
+        'wing covers', 'elytra', 'multiple wings', 'four wings']],
+    [85, ['talons', 'retractable claws', 'curved claws', 'hooked claws', 'pincers', 'chelae']],
+    [87, ['hoof', 'hooves', 'cloven hooves', 'split hooves', 'webbed feet', 'paw pads', 'toe pads']],
+    [90, ['scorpion tail', 'bushy tail', 'dragon tail', 'horse tail', 'tufted tail', 'braided tail', 'curled tail',
+        'prehensile tail', 'forked tail', 'ringed tail', 'barbed tail', 'spiked tail', 'tail club',
+        'tail feathers', 'tail fin', 'caudal fin', 'fish tail', 'stinger']],
+    [91, ['tail tip']],
+].flatMap(([rank, tags]) => tags.map(tag => [tag, rank]))));
+
+const creatureColor = '(?:(?:light|dark) )?(?:black|white|gray|grey|brown|red|orange|yellow|gold|golden|green|blue|purple|pink|silver|cream|tan)';
+const qualifiedCreaturePattern = new RegExp(`^(?:${creatureColor}|anthro|furry) (?:${creatureSpecies.filter(tag => /^[a-z]+(?: [a-z]+)*$/.test(tag)).join('|')})$`);
+const coloredCreaturePartPattern = new RegExp(`^${creatureColor} (antlers|single horn|unicorn horn|ear tips|inner ear fur|beak|snout|muzzle|cheek fur|gills|scales|feathers|carapace|chest fur|belly fur|spine spikes|dorsal fin|pectoral fins|wings|talons|hooves|tail fin|tail tip|tail)$`);
+const twoColorFurPattern = new RegExp(`^${creatureColor}(?: and |-and-)${creatureColor} fur$`);
+const qualifiedCreaturePartRanks = Object.freeze({ wings: 80, tail: 90 });
+
+export function creatureCharacterRank(tag) {
+    if (Object.hasOwn(CREATURE_CHARACTER_RANKS, tag)) return CREATURE_CHARACTER_RANKS[tag];
+    if (qualifiedCreaturePattern.test(tag)) return 2;
+    if (twoColorFurPattern.test(tag)) return NATURAL_APPEARANCE_RANKS.fur;
+    const part = tag.match(coloredCreaturePartPattern)?.[1];
+    return part ? qualifiedCreaturePartRanks[part] ?? CREATURE_CHARACTER_RANKS[part] : null;
+}
+export const RECIPE_CHARACTER_RANKS = Object.freeze({ 'female pervert': 2, 'evil male': 2, 'ugly man': 2,
+    'ugly bastard': 2, 'african male': 2, 'dark male': 40, 'sparse body hair male': 40, 'pubic tattoo': 60,
+    'pussy juice': 60 });
+export const RECIPE_OUTFIT_RANKS = Object.freeze({
+    'areola slip': 40, 'lowleg': 70, 'lowleg panties': 70, 'lace panties': 70,
+    'fake antlers': 10, 'fake antennae': 10, 'fake unicorn horn': 10, 'bridle': 20, 'halter (animal)': 20,
+    'reins': 20, 'saddle': 45, 'saddle blanket': 45, 'barding': 45, 'horse armor': 45, 'horseshoes': 90,
+});
+const creatureAndRecipeExpansion = [
+    ...group(1, 4, ['beginner artist', 'amateur']),
+    ...group(2, 4, ['sexy poses', 'size difference', "hand on another's shoulder", 'boy hugging girl',
+        'monster focus', 'animal focus', 'creature focus', 'standing on cliff', 'spreading wings',
+        'galloping', 'trotting', 'cantering', 'rearing', 'standing on hind legs', 'grazing', 'pawing the ground',
+        'flapping wings', 'folding wings', 'wings spread', 'taking flight', 'flying', 'gliding', 'perching',
+        'swimming', 'swimming upstream', 'breaching', 'coiled up', 'curling tail', 'wagging tail']),
+    ...group(3, 4, Object.keys(CREATURE_CHARACTER_RANKS)),
+    ...group(3, 4, Object.keys(RECIPE_CHARACTER_RANKS)),
+    ...group(4, 4, Object.keys(RECIPE_OUTFIT_RANKS)),
+    ...group(5, 4, ['sadistic', 'evil', 'cruel', 'roaring', 'snarling', 'growling', 'baring fangs', 'hissing', 'howling']),
+    ...group(6, 4, ['distant towers', 'dark woods', 'glowing leaves', 'overgrown', 'koi pond', 'coral reef', 'kelp forest']),
+    ...group(7, 4, ['messy lineart', 'colored lineart', 'lineart hatching', 'hatching (texture)', 'thin lineart',
+        'rough painting texture', 'brushstroke', 'chiaroscuro', 'oil painting (medium)', 'dark fantasy', 'painterly brushstrokes']),
+];
+const reviewedExpansions = [...appearanceExpansion, ...outfitPoseSceneExpansion, ...freshAuditExpansion, ...userImportExpansion, ...bodyOutfitExpansion, ...bodyFeatureExpansion, ...characterAnatomyExpansion, ...outfitOrderExpansion, ...combinedAppearanceExpansion, ...focusExpressionExpansion, ...actionExpressionExpansion, ...scenePropExpansion, ...civitSampleExpansion, ...backgroundDefaultExpansion, ...vegetationExpansion, ...recentSampleExpansion, ...recentAuditExpansion, ...monthlyAuditExpansion, ...facialDetailExpansion, ...diverseAuditExpansion, ...semanticBoundaryExpansion, ...creatureAndRecipeExpansion];
 const expansionByTag = new Map(reviewedExpansions.map(rule => [rule.tag, rule]));
 const baseRules = [
     ...group(1, 4, Array.from({ length: 9 }, (_, index) => [`score ${index + 1}`, `score ${index + 1} up`]).flat()),
@@ -2075,6 +2175,9 @@ const qualifiedOutfitPattern = /^(?:(?:multicolored|sleeveless|turquoise|checker
 const knownOutfitActionPattern = /^(?:putting on|taking off|adjusting|removing|carrying|holding|pulling|lifting|washing|folding|sewing) (?:(?:own|another's|a|an|the) )?(?:(?:multicolored|sleeveless|turquoise|checkered|polka-dot|oversized|lavender|burgundy|collared|magenta|leather|striped|frilled|ruffled|pleated|yellow|purple|orange|silver|golden|maroon|violet|pastel|bright|cotton|woolen|velvet|frilly|black|white|green|brown|beige|cream|olive|light|satin|linen|denim|plaid|plain|short|loose|blue|pink|grey|gray|gold|cyan|teal|navy|dark|pale|deep|silk|lace|wool|long|red) ){0,4}(?:school uniform|sailor uniform|hair ornament|sailor collar|hair ribbon|neckerchief|neck ribbon|thighhighs|kneehighs|stockings|hair bow|hairclip|headband|hairband|serafuku|cardigan|hairpin|necktie|sweater|sandals|ribbon|bowtie|collar|choker|blouse|hoodie|kimono|jacket|shorts|gloves|scarf|shirt|dress|skirt|pants|apron|socks|shoes|boots|beret|coat|vest|sash|belt|veil|bow|obi|hat)$/;
 // END qualified outfit policy
 export const PATTERN_RULES = Object.freeze([
+    { id: 'qualified-creature', pattern: qualifiedCreaturePattern, scores: { 3: 4 } },
+    { id: 'colored-creature-part', pattern: coloredCreaturePartPattern, scores: { 3: 4 } },
+    { id: 'two-color-fur', pattern: twoColorFurPattern, scores: { 3: 4 } },
     { id: 'eyelash-eyebrow-appearance', pattern: facialAppearancePattern, scores: { 3: 4 } },
     { id: 'qualified-cosmetic', pattern: monthlyCosmeticPattern, scores: { 3: 4 } },
     { id: 'natural-appearance', pattern: naturalAppearancePattern, scores: { 3: 4 } },
