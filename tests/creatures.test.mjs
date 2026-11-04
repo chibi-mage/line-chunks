@@ -168,3 +168,28 @@ test('named positive embeddings follow all Pony scores and precede other quality
     assert.deepEqual(planAutoFix('masterpiece, 1boy, lazypos,').sections[0].tags, ['lazypos', 'masterpiece']);
     assert.equal(scoreLine('lazypos_variant').status, 'unknown');
 });
+
+test('dragon recipe separates color direction, framing, anatomy and scenery', () => {
+    const source = [
+        'vivid colors, visual storytelling,', 'dragon focus, floating,',
+        '1other, no humans, glowing eyes, mythical dragon, wings,',
+        'open mouth,', 'distant gothic architecture, ethereal bloom,', 'oil painting,',
+    ].join('\n\n');
+    const result = planAutoFix(source);
+    assert.equal(result.supported, true, result.issues.join('\n'));
+    assert.deepEqual(result.sections.map(section => section.tags), [
+        ['vivid colors', 'visual storytelling'], ['dragon focus', 'floating'],
+        ['1other', 'no humans', 'mythical dragon', 'glowing eyes', 'wings'],
+        [], ['open mouth'], ['distant gothic architecture', 'ethereal bloom'], ['oil painting'],
+    ]);
+    assert.equal(inspectPrompt(result.proposed).modules[3].text, '');
+    const missingComma = planAutoFix(source.replace('open mouth,', 'open mouth'));
+    assert.equal(missingComma.supported, false);
+    assert.equal(missingComma.proposed, null);
+    assert.match(missingComma.review[0].reason, /Cross-line item/);
+    for (const [tag, module] of [
+        ['muted colors', 1], ['wyvern focus', 2], ['hovering', 2], ['two-headed dragon', 3],
+        ['cathedral spires', 6], ['ethereal glow', 6], ['floating islands', 6],
+    ]) assert.equal(scoreLine(tag).module, module, tag);
+    assert.equal(scoreLine('gothic architecture print shirt').module, 4);
+});

@@ -1,7 +1,7 @@
 // Original, provisional MDPF rules. No third-party tag dataset or model-name lists.
 // These weights express evidence strength, not probabilities or generation weights.
-import { CURATED_RULES } from './mdpf-curated.mjs?v=0.50.4-alpha.1';
-export const RULESET_VERSION = '0.1.42';
+import { CURATED_RULES } from './mdpf-curated.mjs?v=0.50.5-alpha.1';
+export const RULESET_VERSION = '0.1.43';
 export const QUALITY_EMBEDDINGS = Object.freeze(['mechap0s', 'mechap0s2', 'ilxlpos', 'illusp0s', 'lazypos']);
 // Author policy, 2026-10-22. Worn accessories are outfit details even when a
 // character/LoRA description includes them. Historical curated reviews stay intact.
@@ -1970,7 +1970,8 @@ const creatureSpecies = [
     'tuna', 'trout', 'catfish', 'pufferfish', 'lionfish', 'flying fish', 'deep sea anglerfish', 'anglerfish',
     'seahorse', 'shark', 'great white shark', 'hammerhead shark', 'whale shark', 'stingray', 'manta ray', 'moray eel',
     'dolphin', 'orca', 'humpback whale', 'octopus', 'squid', 'cuttlefish', 'jellyfish', 'nautilus',
-    'dragon', 'black dragon', 'wyvern', 'hydra', 'drake (dragon)', 'manticore', 'blue manticore', 'griffin', 'gryphon',
+    'dragon', 'black dragon', 'mythical dragon', 'western dragon', 'four-legged dragon', 'two-headed dragon',
+    'mythical creature', 'legendary creature', 'wyvern', 'hydra', 'drake (dragon)', 'manticore', 'blue manticore', 'griffin', 'gryphon',
     'hippogriff', 'basilisk', 'cockatrice', 'chimera', 'cerberus', 'phoenix', 'kraken', 'leviathan',
     'minotaur', 'centaur', 'werewolf', 'gargoyle', 'cyclops', 'sea serpent', 'giant spider', 'giant insect',
 ];
@@ -2036,9 +2037,11 @@ export const RECIPE_OUTFIT_RANKS = Object.freeze({
     'reins': 20, 'saddle': 45, 'saddle blanket': 45, 'barding': 45, 'horse armor': 45, 'horseshoes': 90,
 });
 const creatureAndRecipeExpansion = [
-    ...group(1, 4, ['beginner artist', 'amateur']),
+    ...group(1, 4, ['beginner artist', 'amateur', 'visual storytelling', 'vivid colors', 'rich colors',
+        'saturated colors', 'desaturated colors', 'muted colors', 'limited color palette']),
     ...group(2, 4, ['sexy poses', 'size difference', "hand on another's shoulder", 'boy hugging girl',
-        'monster focus', 'animal focus', 'creature focus', 'standing on cliff', 'spreading wings',
+        'monster focus', 'animal focus', 'creature focus', 'dragon focus', 'wyvern focus', 'bird focus',
+        'insect focus', 'fish focus', 'standing on cliff', 'spreading wings', 'floating', 'hovering',
         'galloping', 'trotting', 'cantering', 'rearing', 'standing on hind legs', 'grazing', 'pawing the ground',
         'flapping wings', 'folding wings', 'wings spread', 'taking flight', 'flying', 'gliding', 'perching',
         'swimming', 'swimming upstream', 'breaching', 'coiled up', 'curling tail', 'wagging tail']),
@@ -2046,7 +2049,9 @@ const creatureAndRecipeExpansion = [
     ...group(3, 4, Object.keys(RECIPE_CHARACTER_RANKS)),
     ...group(4, 4, Object.keys(RECIPE_OUTFIT_RANKS)),
     ...group(5, 4, ['sadistic', 'evil', 'cruel', 'roaring', 'snarling', 'growling', 'baring fangs', 'hissing', 'howling']),
-    ...group(6, 4, ['distant towers', 'dark woods', 'glowing leaves', 'overgrown', 'koi pond', 'coral reef', 'kelp forest']),
+    ...group(6, 4, ['distant towers', 'dark woods', 'glowing leaves', 'overgrown', 'koi pond', 'coral reef', 'kelp forest',
+        'distant gothic architecture', 'gothic architecture', 'gothic cathedral', 'distant cathedral', 'cathedral spires',
+        'distant spires', 'gothic towers', 'ethereal bloom', 'ethereal glow', 'glowing mist', 'floating islands']),
     ...group(7, 4, ['messy lineart', 'colored lineart', 'lineart hatching', 'hatching (texture)', 'thin lineart',
         'rough painting texture', 'brushstroke', 'chiaroscuro', 'oil painting (medium)', 'dark fantasy', 'painterly brushstrokes']),
 ];
