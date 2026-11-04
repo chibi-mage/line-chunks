@@ -56,6 +56,8 @@ Click **Auto Fix** above the positive prompt to apply an eligible plan immediate
 
 Strong evidence and explicit line labels determine placement. Unknown strings, possible triggers and standalone LoRAs may use provisional L7. Unresolved ambiguity, weak hints, mixed groups, invalid labels or unsupported syntax block the whole edit. `Action` is intentionally ambiguous L2/L7 and needs a deliberate destination. A LoRA placed outside L7 needs a verified bundle through Organize.
 
+Pony score tags lead L1 in descending numeric order. Standalone quality embeddings `MechaP0s`, `MechaP0s2`, `ILXLpos`, `IllusP0s`, and `lazypos` follow in the order you wrote them, before the remaining quality tags.
+
 The result row appears below the toolbar and above the prompt. It reports organized items, duplicates removed and unknowns provisionally placed in L7. **Details** shows the destination audit and removed tags. LoRA references and recognized style hints are not counted as unknowns. **Open review** opens Organize after a blocked attempt without confirming choices or applying changes.
 
 **Revert Auto Fix** restores exact original text and labels while its snapshot remains current. An already-organized no-op retains the previous valid Revert. Edits, formatting or another extension replacing text can invalidate it; the receipt then becomes historical. To keep a removed repeat, revert and use Organize's Keep controls.

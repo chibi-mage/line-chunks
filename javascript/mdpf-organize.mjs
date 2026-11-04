@@ -1,7 +1,7 @@
-import { MODULES, compatibilityIssues, tokenize } from './mdpf-core.mjs?v=0.50.3-alpha.1';
-import { scoreLine, SCORING_POLICY } from './mdpf-classifier.mjs?v=0.50.3-alpha.1';
-import { standaloneBreaks } from './mdpf-controls.mjs?v=0.50.3-alpha.1';
-import { CHARACTER_ANATOMY_RANKS, OUTFIT_ORDER_RANKS, OUTFIT_SUFFIX_RANKS, OUTFIT_LOCATION_RANKS, PATTERN_RULES, COMBINED_CHARACTER_RANKS, COMBINED_OUTFIT_RANKS, GAZE_FIRST_TAGS, CARRIED_PROP_TAGS, CIVIT_SAMPLE_CHARACTER_RANKS, CIVIT_SAMPLE_OUTFIT_RANKS, QUALIFIED_OUTFIT_RANKS, VEGETATION_OUTFIT_RANKS, RECENT_SAMPLE_OUTFIT_RANKS, AUDIT_CHARACTER_RANKS, AUDIT_OUTFIT_RANKS, NATURAL_APPEARANCE_RANKS, MONTHLY_CHARACTER_RANKS, MONTHLY_OUTFIT_RANKS, MONTHLY_COSMETIC_RANKS, DIVERSE_CHARACTER_RANKS, DIVERSE_OUTFIT_RANKS, BOUNDARY_OUTFIT_RANKS, creatureCharacterRank, RECIPE_CHARACTER_RANKS, RECIPE_OUTFIT_RANKS } from './mdpf-rules.mjs?v=0.50.3-alpha.1';
+import { MODULES, compatibilityIssues, tokenize } from './mdpf-core.mjs?v=0.50.4-alpha.1';
+import { scoreLine, SCORING_POLICY } from './mdpf-classifier.mjs?v=0.50.4-alpha.1';
+import { standaloneBreaks } from './mdpf-controls.mjs?v=0.50.4-alpha.1';
+import { QUALITY_EMBEDDINGS, CHARACTER_ANATOMY_RANKS, OUTFIT_ORDER_RANKS, OUTFIT_SUFFIX_RANKS, OUTFIT_LOCATION_RANKS, PATTERN_RULES, COMBINED_CHARACTER_RANKS, COMBINED_OUTFIT_RANKS, GAZE_FIRST_TAGS, CARRIED_PROP_TAGS, CIVIT_SAMPLE_CHARACTER_RANKS, CIVIT_SAMPLE_OUTFIT_RANKS, QUALIFIED_OUTFIT_RANKS, VEGETATION_OUTFIT_RANKS, RECENT_SAMPLE_OUTFIT_RANKS, AUDIT_CHARACTER_RANKS, AUDIT_OUTFIT_RANKS, NATURAL_APPEARANCE_RANKS, MONTHLY_CHARACTER_RANKS, MONTHLY_OUTFIT_RANKS, MONTHLY_COSMETIC_RANKS, DIVERSE_CHARACTER_RANKS, DIVERSE_OUTFIT_RANKS, BOUNDARY_OUTFIT_RANKS, creatureCharacterRank, RECIPE_CHARACTER_RANKS, RECIPE_OUTFIT_RANKS } from './mdpf-rules.mjs?v=0.50.4-alpha.1';
 
 const creatureAnatomyRanks = Object.freeze({ horn: 10, horns: 10, ears: 15, wings: 80, claws: 85, paws: 87, tail: 90, tails: 90 });
 const creatureAnatomyEnding = /(?:^| )(horns?|ears|wings|claws|paws|tails?)$/;
@@ -29,6 +29,7 @@ export function characterOrderRank(text, creature = false) {
     if (Object.hasOwn(CIVIT_SAMPLE_CHARACTER_RANKS, tag)) return CIVIT_SAMPLE_CHARACTER_RANKS[tag];
     if (Object.hasOwn(COMBINED_CHARACTER_RANKS, tag)) return COMBINED_CHARACTER_RANKS[tag];
     if (Object.hasOwn(CHARACTER_ANATOMY_RANKS, tag)) return CHARACTER_ANATOMY_RANKS[tag];
+    if (furryIdentityPattern.test(tag)) return 5;
     // Match the same full appearance forms accepted by classification; no noun substring sorting.
     if (/^(?:[a-z][a-z '-]* )?hair$/.test(tag)) return 10;
     if (/^(?:[a-z][a-z '-]* )?eyes$/.test(tag)) return 20;
@@ -36,6 +37,8 @@ export function characterOrderRank(text, creature = false) {
     return null;
 }
 
+const furryIdentityPattern = PATTERN_RULES.find(rule => rule.id === 'furry-identity').pattern;
+const qualityEmbeddings = new Set(QUALITY_EMBEDDINGS);
 const outfitPatterns = new Map(PATTERN_RULES.map(rule => [rule.id, rule.pattern]));
 const carriedProps = new Set(CARRIED_PROP_TAGS);
 const gazeFirst = new Set(GAZE_FIRST_TAGS);
@@ -178,14 +181,16 @@ export function previewOrganization(source, { confirmedSolo = false, placements 
         moves.push({ text, module, originalIndex: index, placement: items.at(-1).placement, bundleIndex: bundle?.bundleIndex ?? null });
     }
     if (review.length) issues.push(`${review.length} item(s) need review. No partial reorganization will be applied.`);
-    // Pony quality scores lead L1, highest numeric score first. _up never changes
-    // priority. Keep source spellings, equal-score order, opaque groups and bundles.
-    const scoreRank = move => {
+    // Descending Pony scores lead L1, followed by standalone embeddings.
+    // Keep source spellings, ties, opaque groups and verified bundles intact.
+    const qualityRank = move => {
         if (move.bundleIndex !== null) return 0;
-        const match = move.text.trim().replaceAll('_', ' ').replace(/\s+/g, ' ').match(/^score ([1-9])(?: up)?$/i);
-        return match ? Number(match[1]) : 0;
+        const tag = move.text.trim().replaceAll('_', ' ').replace(/\s+/g, ' ').toLowerCase();
+        if (qualityEmbeddings.has(tag)) return 1;
+        const match = tag.match(/^score ([1-9])(?: up)?$/);
+        return match ? Number(match[1]) + 1 : 0;
     };
-    groups[0] = moves.filter(move => move.module === 1).map(move => ({ text: move.text, rank: scoreRank(move) }))
+    groups[0] = moves.filter(move => move.module === 1).map(move => ({ text: move.text, rank: qualityRank(move) }))
         .sort((left, right) => right.rank - left.rank).map(item => item.text);
     // Stable appearance order for L3/L4 and gaze-first order for L5.
     // Explicit/manual/bundled/opaque/unranked items are barriers, as are scopes.

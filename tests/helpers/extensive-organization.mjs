@@ -136,14 +136,15 @@ export function verifyPreservation(source, result) {
     if (!result.regions) {
         assert.deepEqual(tokenTexts(result.proposed).sort(), retainedTokenTexts(source, result).sort(), 'Preserve all tokens except explicitly audited duplicate removals');
         const ordered = [...result.moves].sort((a, b) => a.module - b.module).map(move => move.text);
-        // Reviewed L3/L4 appearance, automatic L5 gaze prefixes and standalone L1 Pony scores may change order.
+        // Reviewed L3/L4 appearance, automatic L5 gaze prefixes and standalone L1 priority tags may change order.
         // Independent focused tests assert the anatomical sequence and barriers.
-        const ponyScores = result.moves.filter(move => move.module === 1 && move.bundleIndex === null && /^score[ _][1-9](?:[ _]up)?$/i.test(move.text.trim())).map(move => move.text);
-        const reordered = new Set([...ponyScores, ...result.moves.filter(move => move.placement === 'automatic'
+        const qualityPrefixes = result.moves.filter(move => move.module === 1 && move.bundleIndex === null
+            && /^(?:score[ _][1-9](?:[ _]up)?|mechap0s2?|ilxlpos|illusp0s|lazypos)$/i.test(move.text.trim())).map(move => move.text);
+        const reordered = new Set([...qualityPrefixes, ...result.moves.filter(move => move.placement === 'automatic'
             && move.bundleIndex === null && !/[()\[\]{}<>\\\r\n]/.test(move.text) && (
                 move.module === 3 && characterOrderRank(move.text) !== null || move.module === 4 && outfitOrderRank(move.text) !== null
                 || move.module === 5 && expressionOrderRank(move.text) === 0)).map(move=>move.text)]);
-        assert.deepEqual(tokenTexts(result.proposed).filter(text=>!reordered.has(text)), ordered.filter(text=>!reordered.has(text)), 'Stable source order outside reviewed appearance, gaze-prefix and Pony score moves');
+        assert.deepEqual(tokenTexts(result.proposed).filter(text=>!reordered.has(text)), ordered.filter(text=>!reordered.has(text)), 'Stable source order outside reviewed appearance, gaze-prefix and quality priority moves');
         return;
     }
     let sourceEnd = 0, outputEnd = 0;

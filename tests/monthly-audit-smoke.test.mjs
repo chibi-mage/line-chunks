@@ -30,7 +30,7 @@ test('fern retains vegetation default; an explicit character choice takes priori
  assert.equal(scoreLine('fern').module,6);const raw='1girl, fern, green eyes,';const reviewed=previewOrganization(raw,{confirmedSolo:true,placements:{1:3}});assert.equal(reviewed.supported,true);assert.deepEqual(reviewed.sections[2].tags,['1girl','fern','green eyes']);verifyPreservation(raw,reviewed);
 });
 test('source aliases, unknown triggers and missing ownership do not gain fabricated tags',()=>{
- for(const tag of ['lazypos','face socus','siting on chair','blum effect','Han Juri','happy face soft anime lighting','source_anime','gift box','holographic interface'])assert.equal(scoreLine(tag).module,null,tag);
+ for(const tag of ['face socus','siting on chair','blum effect','Han Juri','happy face soft anime lighting','source_anime','gift box','holographic interface'])assert.equal(scoreLine(tag).module,null,tag);
  for(const raw of ['onsen, lens flare, yukata,','2girls, visor,','1female, yukata,','1girl solo: ((human:1.9)),']){const fixed=planAutoFix(raw);assert.equal(fixed.supported,false);assert.equal(fixed.proposed,null);}
  assert.equal(outfitOrderRank('yukata'),40);assert.equal(outfitOrderRank('rocket launcher'),100);
  const gaze=planAutoFix('1girl, soft smile, cute smile, looking at viewer, silly grin,');assert.deepEqual(gaze.sections[4].tags,['looking at viewer','soft smile','cute smile','silly grin']);

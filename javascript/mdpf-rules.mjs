@@ -1,7 +1,8 @@
 // Original, provisional MDPF rules. No third-party tag dataset or model-name lists.
 // These weights express evidence strength, not probabilities or generation weights.
-import { CURATED_RULES } from './mdpf-curated.mjs?v=0.50.3-alpha.1';
-export const RULESET_VERSION = '0.1.41';
+import { CURATED_RULES } from './mdpf-curated.mjs?v=0.50.4-alpha.1';
+export const RULESET_VERSION = '0.1.42';
+export const QUALITY_EMBEDDINGS = Object.freeze(['mechap0s', 'mechap0s2', 'ilxlpos', 'illusp0s', 'lazypos']);
 // Author policy, 2026-10-22. Worn accessories are outfit details even when a
 // character/LoRA description includes them. Historical curated reviews stay intact.
 export const HEAD_ACCESSORIES = Object.freeze([
@@ -2012,7 +2013,9 @@ export const CREATURE_CHARACTER_RANKS = Object.freeze(Object.fromEntries([
 ].flatMap(([rank, tags]) => tags.map(tag => [tag, rank]))));
 
 const creatureColor = '(?:(?:light|dark) )?(?:black|white|gray|grey|brown|red|orange|yellow|gold|golden|green|blue|purple|pink|silver|cream|tan)';
-const qualifiedCreaturePattern = new RegExp(`^(?:${creatureColor}|anthro|furry) (?:${creatureSpecies.filter(tag => /^[a-z]+(?: [a-z]+)*$/.test(tag)).join('|')})$`);
+const plainCreatureSpecies = creatureSpecies.filter(tag => /^[a-z]+(?: [a-z]+)*$/.test(tag)).join('|');
+const qualifiedCreaturePattern = new RegExp(`^(?:${creatureColor}|anthro|furry) (?:${plainCreatureSpecies})$`);
+const furryIdentityPattern = new RegExp(`^(?:${plainCreatureSpecies}) (?:girl|boy)$`);
 const coloredCreaturePartPattern = new RegExp(`^${creatureColor} (antlers|single horn|unicorn horn|ear tips|inner ear fur|beak|snout|muzzle|cheek fur|gills|scales|feathers|carapace|chest fur|belly fur|spine spikes|dorsal fin|pectoral fins|wings|talons|hooves|tail fin|tail tip|tail)$`);
 const twoColorFurPattern = new RegExp(`^${creatureColor}(?: and |-and-)${creatureColor} fur$`);
 const qualifiedCreaturePartRanks = Object.freeze({ wings: 80, tail: 90 });
@@ -2050,6 +2053,7 @@ const creatureAndRecipeExpansion = [
 const reviewedExpansions = [...appearanceExpansion, ...outfitPoseSceneExpansion, ...freshAuditExpansion, ...userImportExpansion, ...bodyOutfitExpansion, ...bodyFeatureExpansion, ...characterAnatomyExpansion, ...outfitOrderExpansion, ...combinedAppearanceExpansion, ...focusExpressionExpansion, ...actionExpressionExpansion, ...scenePropExpansion, ...civitSampleExpansion, ...backgroundDefaultExpansion, ...vegetationExpansion, ...recentSampleExpansion, ...recentAuditExpansion, ...monthlyAuditExpansion, ...facialDetailExpansion, ...diverseAuditExpansion, ...semanticBoundaryExpansion, ...creatureAndRecipeExpansion];
 const expansionByTag = new Map(reviewedExpansions.map(rule => [rule.tag, rule]));
 const baseRules = [
+    ...group(1, 4, QUALITY_EMBEDDINGS),
     ...group(1, 4, Array.from({ length: 9 }, (_, index) => [`score ${index + 1}`, `score ${index + 1} up`]).flat()),
     ...group(1, 4, ['masterpiece', 'best quality', 'high quality', 'amazing quality', 'highres', 'absurdres', 'very aesthetic', 'insanely detailed', 'highly detailed', 'intricate details', 'clean rendering', 'newest']),
     ...group(1, 3, ['photo', 'photograph', 'illustration', '3d render']),
@@ -2176,6 +2180,7 @@ const knownOutfitActionPattern = /^(?:putting on|taking off|adjusting|removing|c
 // END qualified outfit policy
 export const PATTERN_RULES = Object.freeze([
     { id: 'qualified-creature', pattern: qualifiedCreaturePattern, scores: { 3: 4 } },
+    { id: 'furry-identity', pattern: furryIdentityPattern, scores: { 3: 4 } },
     { id: 'colored-creature-part', pattern: coloredCreaturePartPattern, scores: { 3: 4 } },
     { id: 'two-color-fur', pattern: twoColorFurPattern, scores: { 3: 4 } },
     { id: 'eyelash-eyebrow-appearance', pattern: facialAppearancePattern, scores: { 3: 4 } },

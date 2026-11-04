@@ -147,3 +147,24 @@ test('detect labels scored quality and style around an authored pair without cha
     assert.equal(detected.source, source);
     assert.equal(planAutoFix(source).supported, false);
 });
+
+test('animal girl and boy identities stay in L3 during Auto Fix', () => {
+    const result = planAutoFix('blue fur, rabbit_girl, 1girl, green eyes, rabbit girl print shirt,');
+    assert.equal(result.supported, true, result.issues.join('\n'));
+    assert.deepEqual(result.sections[2].tags, ['1girl', 'rabbit_girl', 'green eyes', 'blue fur']);
+    assert.deepEqual(result.sections[3].tags, ['rabbit girl print shirt']);
+    assert.deepEqual(result.sections[6].tags, []);
+    for (const tag of ['rabbit girl', 'Rabbit Boy', 'wolf girl', 'deer boy', 'goat girl']) assert.equal(scoreLine(tag).module, 3, tag);
+    assert.equal(scoreLine('mystery girl').status, 'unknown');
+});
+
+test('named positive embeddings follow all Pony scores and precede other quality tags', () => {
+    const source = 'masterpiece, 1boy, rabbit boy, score_7_up, MechaP0s, MechaP0s2, ILXLpos, best quality, IllusP0s, score_9, lazypos, score_1_up,';
+    const result = planAutoFix(source);
+    assert.equal(result.supported, true, result.issues.join('\n'));
+    assert.deepEqual(result.sections[0].tags, ['score_9', 'score_7_up', 'score_1_up', 'MechaP0s', 'MechaP0s2', 'ILXLpos', 'IllusP0s', 'lazypos', 'masterpiece', 'best quality']);
+    assert.deepEqual(result.sections[2].tags, ['1boy', 'rabbit boy']);
+    assert.equal(planAutoFix(result.proposed).proposed, result.proposed);
+    assert.deepEqual(planAutoFix('masterpiece, 1boy, lazypos,').sections[0].tags, ['lazypos', 'masterpiece']);
+    assert.equal(scoreLine('lazypos_variant').status, 'unknown');
+});
